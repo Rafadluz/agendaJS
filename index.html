@@ -4,90 +4,115 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    <style>
+
+        /* Estilizando cada tarefa dentro da lista */
+        #lista-de-tarefas > div {
+            margin-bottom: 8px;
+            padding: 8px;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        button {
+            padding: 10px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
 </head>
 <body>
-    <input id="tarefa" type="text" placeholder="Insira aqui sua tarefa"></input>
-    <input id="seleciona-data" type="date" />
+    <h2>Minha Lista de Tarefas</h2>
+    
+    <!-- Formulário de input -->
+    <input id="tarefa" type="text" placeholder="Insira aqui sua tarefa">
+    <input id="seleciona-data" type="date">
     <button onclick="adicionarTarefa()">Adicionar Tarefa</button>
-    <div id="lista-de-tarefas"></div>
+
+    <!-- Caixa para exibir as tarefas -->
+    <div id="caixa-de-afazeres">
+        <h3>Tarefas:</h3>
+        <div id="lista-de-tarefas"></div>
+    </div>
+
     <script>
-        //mvc -> modelagem, visualização, controle
-        //Seção de modelagem (de dados)
         let afazeres;
-        const afazeresSalvos =JSON.parse(localStorage.getItem("afazeres"))
-        if(Array.isArray(afazeresSalvos)){
+        const afazeresSalvos = JSON.parse(localStorage.getItem("afazeres"));
+        
+        if (Array.isArray(afazeresSalvos)) {
             afazeres = afazeresSalvos;
-        }else{
-             afazeres = [
-            {
-                nome: "Qualquer coisa",
-                data: "2025-08-??",
-                id: "id4"
-            }
-        ];
+        } else {
+            afazeres = [];
         }
-       //salva as tarefas no navegador depois de converter o array em spring
+
+        // Salva as tarefas no navegador
         const salvarTarefas = () => localStorage.setItem("afazeres", JSON.stringify(afazeres));
-        salvarTarefas();
 
-        //Seção de Visualização
-
+        // Função para renderizar as tarefas
         const renderizar = () => {
-        document.getElementById("lista-de-tarefas").innerHTML = "";
-        afazeres.forEach(
-            (tarefa) => {
+            const lista = document.getElementById("lista-de-tarefas");
+            lista.innerHTML = "";
+
+            afazeres.forEach((tarefa) => {
                 const elemento = document.createElement("div");
-                elemento.innerHTML = tarefa.nome + " " + tarefa.data;
+                elemento.innerHTML = tarefa.nome + " - " + tarefa.data;
 
                 const botaoApagar = document.createElement("button");
                 botaoApagar.innerHTML = "Apagar";
-                botaoApagar.style ="margin-left: 12px;"
+                botaoApagar.style = "margin-left: 12px;";
                 botaoApagar.id = tarefa.id;
                 botaoApagar.onclick = apagarTarefa;
-                elemento.appendChild( botaoApagar );
-                
-                const listaDeTarefas = document.getElementById("lista-de-tarefas");
-                listaDeTarefas.appendChild(elemento);
-            }
-        )
+
+                elemento.appendChild(botaoApagar);
+                lista.appendChild(elemento);
+            });
         };
 
-        //Seção de controle
+        // Função para adicionar tarefa
         const adicionarTarefa = () => {
             const campoTarefa = document.getElementById("tarefa");
-            const tarefa = campoTarefa.value;
             const campoData = document.getElementById("seleciona-data");
-            const prazo = campoData.value;
-            
-            const cron = "" + new Date().getTime();
+            const nome = campoTarefa.value.trim();
+            const data = campoData.value;
 
-            afazeres.push(
-                {
-                    nome: tarefa,
-                    data: prazo,
-                    id: cron
-                }
-            )
+            if (nome === "" || data === "") {
+                alert("Preencha o nome da tarefa e selecione uma data.");
+                return;
+            }
+
+            const novaTarefa = {
+                nome: nome,
+                data: data,
+                id: Date.now().toString()
+            };
+
+            afazeres.push(novaTarefa);
             salvarTarefas();
             renderizar();
-        }
 
+            campoTarefa.value = "";
+            campoData.value = "";
+        };
+
+        // Função para apagar tarefa
         const apagarTarefa = (evento) => {
-            const botaoApagar = evento.target;
-            const idASerApagado = botaoApagar.id;
-            afazeres = afazeres.filter((tarefa)=>{
-                if(tarefa.id === idASerApagado){
-                    return false;
-                }else{
-                    return true;
-                }
-            });
+            const idASerApagado = evento.target.id;
+            afazeres = afazeres.filter((tarefa) => tarefa.id !== idASerApagado);
             salvarTarefas();
             renderizar();
         };
 
         renderizar();
-        //document.getElementById('lista-de-tarefas').innerHTML = afazeres;
     </script>
 </body>
 </html>
